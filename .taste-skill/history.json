@@ -1,0 +1,20 @@
+{
+ "palettes": [
+  "white-navy-tab"
+ ],
+ "types": [
+  "fraunces"
+ ],
+ "dealt": [
+  "fraunces",
+  "work-sans",
+  "gabarito"
+ ],
+ "moments": [
+  {
+   "id": "word-highlight",
+   "at": "2026-12-09T11:06:57.314Z",
+   "seed": "3f3c8c2c"
+  }
+ ]
+}

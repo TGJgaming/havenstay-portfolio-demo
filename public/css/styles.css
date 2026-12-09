@@ -1,0 +1,342 @@
+/* ==========================================================================
+   HAVENSTAY SUITES - EDITORIAL HOSPITALITY SYSTEM (NAVY ON WHITE)
+   Palette: white-navy-tab | Type: Fraunces / Figtree
+   ========================================================================== */
+
+:root {
+  --p-bg: #ffffff;
+  --p-surface: #f4f4f2;
+  --p-ink: #1f2b4d;
+  --p-muted: #646b81;
+  --p-accent: #f7941d;
+  --p-accent-ink: #1f2b4d;
+  --p-border: #e2e2de;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-text: "Figtree", system-ui, -apple-system, sans-serif;
+  --display-axes: "SOFT" 30, "WONK" 0;
+}
+
+body {
+  background-color: var(--p-bg);
+  color: var(--p-ink);
+  font-family: var(--font-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-serif-editorial,
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  font-variation-settings: var(--display-axes);
+}
+
+/* Quiet micro-interactions (anti-slop) */
+.editorial-card-link {
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+.editorial-card-link:hover {
+  transform: translateY(-2px);
+}
+.editorial-card-link .editorial-photo {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.editorial-card-link:hover .editorial-photo {
+  transform: scale(1.025);
+}
+
+.btn-step {
+  transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+.btn-step:hover {
+  transform: translateY(-1px);
+}
+.btn-step:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* Dealt moment: word-highlight scroll statement */
+.word-highlight-text span[data-word] {
+  color: rgba(31, 43, 77, 0.28);
+  transition: color 0.28s ease;
+}
+.word-highlight-text span[data-word].is-lit {
+  color: #1f2b4d;
+}
+.word-highlight-text span[data-word].is-lit.is-accent {
+  color: #f7941d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* ==========================================================================
+   Date Input Cross-Browser & iOS Safari Normalization
+   Fixes box-sizing bug on iOS Safari where native date pickers ignore border-box
+   and cause width: 100% inputs to overflow their containers.
+   ========================================================================== */
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"] {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  -webkit-box-sizing: border-box !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  min-height: 44px; /* iOS Human Interface Guidelines minimum touch height */
+  background-color: #ffffff;
+}
+
+/* Fix iOS Safari centering and extra inner margins for date values */
+input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  min-height: 1.3em;
+}
+
+/* Ensure calendar picker indicator is clean and nicely positioned */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.65;
+  padding: 4px;
+}
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-ivory);
+  color: var(--ink-900);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-serif-editorial {
+  font-family: 'Playfair Display', 'Fraunces', Georgia, serif;
+}
+
+.font-playfair {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-rubik {
+  font-family: 'Rubik', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-mulish {
+  font-family: 'Mulish', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Customer Page Kuros Travellian Theme Overrides */
+.customer-kuros-theme .cal-day-available:hover {
+  border-color: #4CAF7A;
+  background-color: #F1F9F4;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -2px rgba(46, 125, 79, 0.16);
+}
+
+.customer-kuros-theme .cal-day-weekend {
+  background-color: #F1F9F4;
+}
+
+.customer-kuros-theme .cal-day-selected-start,
+.customer-kuros-theme .cal-day-selected-end {
+  background-color: #2E7D4F !important;
+  border-color: #2E7D4F !important;
+  color: #FFFFFF !important;
+  font-weight: 700;
+  box-shadow: 0 8px 18px -3px rgba(46, 125, 79, 0.4);
+}
+
+.customer-kuros-theme .cal-day-selected-start .cal-price,
+.customer-kuros-theme .cal-day-selected-end .cal-price {
+  color: #D8F0E1 !important;
+}
+
+.customer-kuros-theme .cal-day-in-range {
+  background-color: #4CAF7A !important;
+  border-color: #2E7D4F !important;
+  color: #FFFFFF !important;
+  font-weight: 700;
+}
+
+.customer-kuros-theme .cal-day-in-range .cal-price {
+  color: #F1F9F4 !important;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F3EFEA;
+}
+::-webkit-scrollbar-thumb {
+  background: #C7C0B6;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #1B4332;
+}
+
+/* Interactive Calendar Day Cells */
+.cal-day {
+  position: relative;
+  aspect-ratio: 1 / 0.92;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  border: 1.5px solid transparent;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.cal-day-available {
+  background-color: #FFFFFF;
+  border-color: #E7E2DA;
+  color: #1C1917;
+  cursor: pointer;
+}
+
+.cal-day-available:hover {
+  border-color: #2D6A4F;
+  background-color: #EEF6F1;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px -2px rgba(27, 67, 50, 0.12);
+}
+
+.cal-day-weekend {
+  background-color: #FCF9F5;
+}
+
+.cal-day-selected-start,
+.cal-day-selected-end {
+  background-color: #1B4332 !important;
+  border-color: #1B4332 !important;
+  color: #FFFFFF !important;
+  font-weight: 700;
+  box-shadow: 0 6px 16px -3px rgba(27, 67, 50, 0.35);
+}
+
+.cal-day-selected-start .cal-price,
+.cal-day-selected-end .cal-price {
+  color: #A7F3D0 !important;
+}
+
+.cal-day-in-range {
+  background-color: #2D6A4F !important;
+  border-color: #1B4332 !important;
+  color: #FFFFFF !important;
+  font-weight: 700;
+}
+
+.cal-day-in-range .cal-price {
+  color: #D1FAE5 !important;
+}
+
+.cal-day-booked {
+  background-color: #FEE2E2;
+  border-color: #FCA5A5;
+  color: #991B1B;
+  cursor: not-allowed;
+  opacity: 0.9;
+}
+
+@keyframes pending-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.18);
+  }
+}
+
+.cal-day-pending {
+  background-color: #FEF3C7;
+  border: 2px solid #F59E0B !important;
+  color: #92400E;
+  cursor: not-allowed;
+  font-weight: 700;
+  animation: pending-glow 2s infinite;
+}
+
+.cal-day-blocked {
+  background-color: #E7E5E4;
+  border-color: #D6D3D1;
+  color: #57534E;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+/* In Admin Calendar, Pending, Booked & Blocked dates are interactive */
+.admin-cal-grid .cal-day-blocked,
+.admin-cal-grid .cal-day-booked,
+.admin-cal-grid .cal-day-pending {
+  cursor: pointer;
+}
+
+.admin-cal-grid .cal-day-pending:hover {
+  background-color: #FDE68A;
+  transform: scale(1.04);
+}
+
+.admin-cal-grid .cal-day-booked:hover {
+  background-color: #FECACA;
+  transform: scale(1.03);
+}
+
+.admin-cal-grid .cal-day-blocked:hover {
+  border-color: #57534E;
+  background-color: #D6D3D1;
+}
+
+/* Admin 1-Click Date Selection Highlight */
+.cal-day-admin-selected-block {
+  background-color: #1C1917 !important;
+  border-color: #1C1917 !important;
+  color: #FFFFFF !important;
+  transform: scale(0.97);
+  box-shadow: 0 0 0 3px rgba(28, 25, 23, 0.25);
+}
+
+.cal-day-admin-selected-unblock {
+  background-color: #059669 !important;
+  border-color: #059669 !important;
+  color: #FFFFFF !important;
+  transform: scale(0.97);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.25);
+}
+
+.cal-day-past {
+  background-color: #F5F3EF;
+  border-color: transparent;
+  color: #C7C2BA;
+  cursor: not-allowed;
+}
+
+/* Modal Backdrop */
+.modal-backdrop {
+  backdrop-filter: blur(6px);
+  background-color: rgba(20, 24, 21, 0.62);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "havenstay-suites-demo",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "HavenStay Suites at Metro Residences (Central District) - Real-Time Booking & Multi-Unit Admin Platform",
+  "private": true,
+  "scripts": {
+    "start": "python server.py"
+  }
+}

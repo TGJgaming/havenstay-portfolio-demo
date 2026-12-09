@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HavenStay Suites Admin — Availability & Authorization Letter Generator</title>
+
+  <!-- Google Fonts: Fraunces (Display), Figtree (Body), JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..600,0..100,0..1&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#f4f4f2',
+            ambertab: '#f7941d',
+            forest: {
+              50: '#f4f4f2',
+              100: '#e2e2de',
+              600: '#1f2b4d',
+              700: '#2a3964',
+              800: '#17203a',
+              900: '#1f2b4d'
+            }
+          },
+          fontFamily: {
+            sans: ['Figtree', 'system-ui', 'sans-serif'],
+            display: ['Fraunces', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Supabase JS Client (Cloud Realtime) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- pdf-lib for Client-Side Authorization Letter PDF Auto-Fill -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <!-- PDF.js for Client-Side PDF-to-Image Rendering -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    html, body { max-width: 100%; overflow-x: hidden; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* Cross-browser & iOS Safari Date Input Normalization */
+    input[type="date"],
+    input[type="datetime-local"],
+    input[type="time"] {
+      display: block;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+      -webkit-box-sizing: border-box !important;
+      -webkit-appearance: none !important;
+      -moz-appearance: none !important;
+      appearance: none !important;
+      min-height: 44px;
+      background-color: #ffffff;
+    }
+    input[type="date"]::-webkit-date-and-time-value {
+      text-align: left;
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      min-height: 1.3em;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      opacity: 0.65;
+      padding: 4px;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="bg-white text-[#1f2b4d] font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ======================================================================
+       SECURITY GATE: FULL-SCREEN ADMIN LOGIN SCREEN
+       ====================================================================== -->
+  <div id="admin-auth-gate" class="fixed inset-0 z-50 bg-forest-900 flex items-start sm:items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 my-auto shadow-2xl border border-stone-200 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 rounded-2xl bg-forest-600 text-white flex items-center justify-center mx-auto shadow-md">
+          <i data-lucide="lock" class="w-7 h-7"></i>
+        </div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-forest-600 block pt-1">Owner Portal</span>
+        <h1 class="font-serif-editorial text-2xl sm:text-3xl font-bold text-stone-900">HavenStay Suites Admin</h1>
+        <p class="text-xs text-stone-500">Sign in to manage unit availability and generate authorization letters.</p>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1">Admin Email</label>
+          <input
+            type="email"
+            id="login-admin-email"
+            required
+            value="demo@havenstay.com"
+            placeholder="demo@havenstay.com"
+            class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-ivory text-sm focus:outline-none focus:border-forest-600"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1">Admin Password</label>
+          <input
+            type="password"
+            id="login-admin-password"
+            required
+            placeholder="Enter admin password"
+            class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-ivory text-sm focus:outline-none focus:border-forest-600"
+          />
+        </div>
+
+        <div class="p-3 rounded-xl bg-forest-50 border border-forest-600/20 text-xs text-forest-800 text-center">
+          <span class="font-bold">Demo Credentials:</span> <code class="font-mono font-semibold">demo@havenstay.com</code> / <code class="font-mono font-semibold">12345</code>
+        </div>
+
+        <div id="login-error-box" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700"></div>
+
+        <button type="submit" id="login-submit-btn" class="w-full py-3.5 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+          <i data-lucide="key-round" class="w-4 h-4"></i>
+          <span>Unlock Admin Dashboard</span>
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-stone-100 text-center space-y-1">
+        <a href="/" class="inline-block text-xs font-semibold text-forest-600 hover:underline pt-1">← Return to Customer Website</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MINIMALIST PROTECTED ADMIN SHELL
+       ====================================================================== -->
+  <div id="admin-protected-shell" class="hidden min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="bg-forest-900 text-white border-b border-stone-800 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 md:py-0 md:h-16 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-3 gap-y-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 shrink-0 rounded-xl bg-forest-600 flex items-center justify-center font-serif-editorial font-bold text-lg">
+            IC
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-serif-editorial font-bold text-base tracking-tight">HavenStay Suites</span>
+              <span class="px-2 py-0.5 rounded-md bg-forest-600 text-[10px] font-bold uppercase tracking-wider">Admin</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] text-stone-300 whitespace-nowrap">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="admin-sync-text">Live Sync Ready</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Minimalist Navigation Tabs -->
+        <div class="order-3 lg:order-none w-full lg:w-auto grid grid-cols-2 sm:grid-cols-4 lg:flex lg:items-center gap-1.5">
+          <button
+            type="button"
+            onclick="switchAdminTab('calendar')"
+            id="tab-btn-calendar"
+            class="justify-center text-center leading-tight px-2.5 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-forest-600 text-white transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="calendar" class="hidden sm:block w-3.5 h-3.5 shrink-0"></i>
+            <span>Availability</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="switchAdminTab('auth-letter')"
+            id="tab-btn-auth-letter"
+            class="justify-center text-center leading-tight px-2.5 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold text-stone-300 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="file-text" class="hidden sm:block w-3.5 h-3.5 shrink-0"></i>
+            <span>Staycation Authorization Letter</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="switchAdminTab('parking-auth')"
+            id="tab-btn-parking-auth"
+            class="justify-center text-center leading-tight px-2.5 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold text-stone-300 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="car" class="hidden sm:block w-3.5 h-3.5 shrink-0"></i>
+            <span>Parking Authorization Letter</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="switchAdminTab('security')"
+            id="tab-btn-security"
+            class="justify-center text-center leading-tight px-2.5 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold text-stone-300 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="shield" class="hidden sm:block w-3.5 h-3.5 shrink-0"></i>
+            <span>Login Security</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="/" target="_blank" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold transition">
+            <span>Customer Site</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+          <button
+            type="button"
+            onclick="handleAdminLogout()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-200 text-xs font-semibold transition cursor-pointer">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Lock</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 min-w-0">
+
+      <!-- ====================================================================
+           TAB 1: MINIMALIST UNIT AVAILABILITY CALENDARS
+           (Click dates to mark Available or Unavailable — Suite A on Left)
+           ==================================================================== -->
+      <section id="panel-calendar" class="space-y-6">
+        <!-- Prominent Month Banner (Primary Admin Anchor) -->
+        <div class="bg-white rounded-3xl p-5 sm:p-7 border border-stone-200/90 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-forest-600 animate-pulse"></span>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-forest-700">Currently Viewing Month</span>
+            </div>
+            <h1 id="admin-cal-month-label" class="font-serif-editorial text-4xl sm:text-5xl md:text-6xl font-black text-stone-900 tracking-tight leading-none">
+              November 2026
+            </h1>
+            <p class="text-xs text-stone-500 pt-1">
+              Click any booked date to view guest details, or click available dates to mark them unavailable.
+            </p>
+          </div>
+
+          <!-- Global Fast Month Switcher -->
+          <div class="flex items-center gap-2 self-start md:self-auto bg-stone-50 p-2 rounded-2xl border border-stone-200/80">
+            <button
+              type="button"
+              onclick="changeAdminMonthAll(-1)"
+              class="px-3 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-xs font-bold text-stone-700 transition flex items-center gap-1.5 cursor-pointer shadow-xs">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Prev Month</span>
+            </button>
+            <button
+              type="button"
+              onclick="resetAdminMonthToToday()"
+              class="px-4 py-2 rounded-xl bg-forest-600 hover:bg-forest-700 text-xs font-bold text-white transition cursor-pointer shadow-sm">
+              Today
+            </button>
+            <button
+              type="button"
+              onclick="changeAdminMonthAll(1)"
+              class="px-3 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-xs font-bold text-stone-700 transition flex items-center gap-1.5 cursor-pointer shadow-xs">
+              <span class="hidden sm:inline">Next Month</span>
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Side-by-Side Unit Calendars (Attached Month & Individually Changeable) -->
+        <div id="admin-multi-calendars" class="grid lg:grid-cols-2 gap-6"></div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 2: STAYCATION AUTHORIZATION LETTER GENERATOR (PDF)
+           ==================================================================== -->
+      <section id="panel-auth-letter" class="hidden space-y-6">
+        <div class="bg-white rounded-3xl p-4 sm:p-8 border border-stone-200/90 max-w-3xl mx-auto space-y-6 shadow-sm">
+          <div class="flex items-start justify-between gap-4 border-b border-stone-100 pb-5">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-forest-600">Metro Residences • Greenmist Property Management</span>
+              <h2 class="font-serif-editorial text-2xl sm:text-3xl font-bold text-stone-900 mt-0.5">
+                Staycation Authorization Letter
+              </h2>
+              <p class="text-xs text-stone-500 mt-1">
+                Select the unit and covered dates, enter the guest name and ID, and download a ready-to-submit PDF.
+              </p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-forest-50 text-forest-600 flex items-center justify-center shrink-0">
+              <i data-lucide="file-check-2" class="w-6 h-6"></i>
+            </div>
+          </div>
+
+          <form id="auth-letter-form" onsubmit="handleGenerateAuthLetter(event)" class="space-y-6">
+            <!-- 1. Select Tower / Unit (Required) -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
+                1. Select Tower & Unit *
+              </label>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <label class="relative flex items-center gap-3 p-4 rounded-2xl border-2 border-stone-200 has-[:checked]:border-forest-600 has-[:checked]:bg-forest-50/60 cursor-pointer transition">
+                  <input
+                    type="radio"
+                    name="auth_unit"
+                    value="suite-a"
+                    checked
+                    class="w-4 h-4 accent-forest-600"
+                  />
+                  <div>
+                    <span class="block text-sm font-bold text-stone-900">Suite A</span>
+                    <span class="block text-xs text-stone-500 font-medium">Maple Wing • Unit 101</span>
+                  </div>
+                </label>
+
+                <label class="relative flex items-center gap-3 p-4 rounded-2xl border-2 border-stone-200 has-[:checked]:border-forest-600 has-[:checked]:bg-forest-50/60 cursor-pointer transition">
+                  <input
+                    type="radio"
+                    name="auth_unit"
+                    value="suite-b"
+                    class="w-4 h-4 accent-forest-600"
+                  />
+                  <div>
+                    <span class="block text-sm font-bold text-stone-900">Suite B</span>
+                    <span class="block text-xs text-stone-500 font-medium">Cedar Wing • Unit 202</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- 2. Covered Booking Period & Times -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-ivory border border-stone-200/90 space-y-4 overflow-hidden">
+              <label class="block text-xs font-bold uppercase tracking-wider text-stone-700">
+                2. Covered Booking Period & Times *
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 min-w-0">
+                <div class="min-w-0 w-full">
+                  <label for="auth-date-from" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Period Covering From (Check-in Date) *
+                  </label>
+                  <input
+                    type="date"
+                    id="auth-date-from"
+                    required
+                    onchange="syncToDateMinimum()"
+                    class="block w-full min-w-0 max-w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-medium focus:outline-none focus:border-forest-600 box-border"
+                  />
+                </div>
+                <div class="min-w-0 w-full">
+                  <label for="auth-date-to" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Period Covering To (Check-out Date) *
+                  </label>
+                  <input
+                    type="date"
+                    id="auth-date-to"
+                    required
+                    class="block w-full min-w-0 max-w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-medium focus:outline-none focus:border-forest-600 box-border"
+                  />
+                </div>
+              </div>
+
+              <!-- Check-In & Check-Out Time Selectors (Defaults 2:00 PM and 12:00 PM) -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 min-w-0 pt-1 border-t border-stone-200/60">
+                <div class="min-w-0 w-full">
+                  <label for="auth-checkin-time" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Check-in Time (Default 2:00 PM) *
+                  </label>
+                  <input
+                    type="time"
+                    id="auth-checkin-time"
+                    value="14:00"
+                    required
+                    class="block w-full min-w-0 max-w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-medium focus:outline-none focus:border-forest-600 box-border"
+                  />
+                </div>
+                <div class="min-w-0 w-full">
+                  <label for="auth-checkout-time" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Check-out Time (Default 12:00 PM) *
+                  </label>
+                  <input
+                    type="time"
+                    id="auth-checkout-time"
+                    value="12:00"
+                    required
+                    class="block w-full min-w-0 max-w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-medium focus:outline-none focus:border-forest-600 box-border"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Pricing & Guest Contact Details (For Template Messages & Tracking) -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-ivory border border-stone-200/90 space-y-3 overflow-hidden">
+              <label class="block text-xs font-bold uppercase tracking-wider text-stone-700">
+                3. Pricing & Guest Contact (For Template Messages & Calendar)
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 min-w-0">
+                <div class="min-w-0 w-full">
+                  <label for="auth-full-payment" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Full Payment Price Upon Check-in (₱)
+                  </label>
+                  <input
+                    type="number"
+                    id="auth-full-payment"
+                    placeholder="2900"
+                    class="block w-full min-w-0 max-w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-medium focus:outline-none focus:border-forest-600 box-border"
+                  />
+                  <p class="text-[10px] text-stone-500 mt-1">Default example is 2900 if left blank.</p>
+                </div>
+                <div class="min-w-0 w-full">
+                  <label for="auth-guest-fb" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Guest Facebook Name / Profile (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    id="auth-guest-fb"
+                    placeholder="e.g. Juan Dela Cruz (Facebook)"
+                    class="block w-full min-w-0 max-w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-medium focus:outline-none focus:border-forest-600 box-border"
+                  />
+                  <p class="text-[10px] text-stone-500 mt-1">Tracks guest on calendar dates for easy admin lookup.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Authorization Letter Creation Date (Required) -->
+            <div class="min-w-0">
+              <label for="auth-creation-date" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1">
+                4. Authorization Letter Creation Date *
+              </label>
+              <input
+                type="date"
+                id="auth-creation-date"
+                required
+                class="block w-full min-w-0 max-w-full sm:max-w-xs px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-medium focus:outline-none focus:border-forest-600 box-border"
+              />
+              <p class="text-[11px] text-stone-500 mt-1">
+                Auto-fills <em>"Given this ___ day of ______, 20__"</em> on the letter.
+              </p>
+            </div>
+
+            <!-- 5. Guest Details (Guest 1 Required, Guests 2-4 Always Visible & Optional) -->
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-stone-700">
+                  5. Guest List (Guest 1 Required • Guests 2–4 Optional)
+                </label>
+              </div>
+
+              <!-- Column Headers (Desktop) -->
+              <div class="hidden sm:grid sm:grid-cols-12 gap-3 px-3 text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                <div class="sm:col-span-5">Name of Guest(s)</div>
+                <div class="sm:col-span-4">Proof of Identification</div>
+                <div class="sm:col-span-3">Relationship (Optional)</div>
+              </div>
+
+              <!-- Guest 1 (Required) -->
+              <div class="p-3.5 rounded-2xl bg-forest-50/70 border border-forest-100 grid grid-cols-1 sm:grid-cols-12 gap-3 min-w-0">
+                <div class="sm:col-span-5 min-w-0">
+                  <label for="auth-guest1-name" class="sm:hidden block text-[11px] font-bold uppercase text-stone-700 mb-1">Guest 1 Full Name *</label>
+                  <input
+                    type="text"
+                    id="auth-guest1-name"
+                    required
+                    placeholder="Guest 1 Full Name (Required) *"
+                    class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:border-forest-600 box-border"
+                  />
+                </div>
+                <div class="sm:col-span-4 min-w-0">
+                  <label for="auth-guest1-id" class="sm:hidden block text-[11px] font-bold uppercase text-stone-700 mb-1">Proof of Identification *</label>
+                  <input
+                    type="text"
+                    id="auth-guest1-id"
+                    required
+                    placeholder="Guest 1 Proof of ID (Required) *"
+                    class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:border-forest-600 box-border"
+                  />
+                </div>
+                <div class="sm:col-span-3 min-w-0">
+                  <label for="auth-guest1-rel" class="sm:hidden block text-[11px] font-bold uppercase text-stone-700 mb-1">Relationship (Optional)</label>
+                  <input
+                    type="text"
+                    id="auth-guest1-rel"
+                    value=""
+                    placeholder="Relationship (Optional)"
+                    class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:border-forest-600 box-border"
+                  />
+                </div>
+              </div>
+
+              <!-- Guest 2 (Optional — Always Visible) -->
+              <div class="p-3 rounded-2xl bg-ivory border border-stone-200/80 grid grid-cols-1 sm:grid-cols-12 gap-3 min-w-0">
+                <div class="sm:col-span-5 min-w-0">
+                  <input type="text" id="auth-guest2-name" placeholder="Guest 2 Full Name (Optional)" class="w-full min-w-0 px-3.5 py-2 rounded-xl border border-stone-200 bg-white text-sm focus:outline-none focus:border-forest-600 box-border" />
+                </div>
+                <div class="sm:col-span-4 min-w-0">
+                  <input type="text" id="auth-guest2-id" placeholder="Guest 2 Proof of ID" class="w-full min-w-0 px-3.5 py-2 rounded-xl border border-stone-200 bg-white text-sm focus:outline-none focus:border-forest-600 box-border" />
+                </div>
+                <div class="sm:col-span-3 min-w-0">
+                  <input type="text" id="auth-guest2-rel" value="" placeholder="Relationship (Optional)" class="w-full min-w-0 px-3.5 py-2 rounded-xl border border-stone-200 bg-white text-sm focus:outline-none focus:border-forest-600 box-border" />
+                </div>
+              </div>
+
+              <!-- Guest 3 (Optional — Always Visible) -->
+              <div class="p-3 rounded-2xl bg-ivory border border-stone-200/80 grid grid-cols-1 sm:grid-cols-12 gap-3 min-w-0">
+                <div class="sm:col-span-5 min-w-0">
+                  <input type="text" id="auth-guest3-name" placeholder="Guest 3 Full Name (Optional)" class="w-full min-w-0 px-3.5 py-2 rounded-xl border border-stone-200 bg-white text-sm focus:outline-none focus:border-forest-600 box-border" />
+                </div>
+                <div class="sm:col-span-4 min-w-0">
+                  <input type="text" id="auth-guest3-id" placeholder="Guest 3 Proof of ID" class="w-full min-w-0 px-3.5 py-2 rounded-xl border border-stone-200 bg-white text-sm focus:outline-none focus:border-forest-600 box-border" />
+                </div>
+                <div class="sm:col-span-3 min-w-0">
+                  <input type="text" id="auth-guest3-rel" value="" placeholder="Relationship (Optional)" class="w-full min-w-0 px-3.5 py-2 rounded-xl border border-stone-200 bg-white text-sm focus:outline-none focus:border-forest-600 box-border" />
+                </div>
+              </div>
+
+              <!-- Guest 4 (Optional — Always Visible) -->
+              <div class="p-3 rounded-2xl bg-ivory border border-stone-200/80 grid grid-cols-1 sm:grid-cols-12 gap-3 min-w-0">
+                <div class="sm:col-span-5 min-w-0">
+                  <input type="text" id="auth-guest4-name" placeholder="Guest 4 Full Name (Optional)" class="w-full min-w-0 px-3.5 py-2 rounded-xl border border-stone-200 bg-white text-sm focus:outline-none focus:border-forest-600 box-border" />
+                </div>
+                <div class="sm:col-span-4 min-w-0">
+                  <input type="text" id="auth-guest4-id" placeholder="Guest 4 Proof of ID" class="w-full min-w-0 px-3.5 py-2 rounded-xl border border-stone-200 bg-white text-sm focus:outline-none focus:border-forest-600 box-border" />
+                </div>
+                <div class="sm:col-span-3 min-w-0">
+                  <input type="text" id="auth-guest4-rel" value="" placeholder="Relationship (Optional)" class="w-full min-w-0 px-3.5 py-2 rounded-xl border border-stone-200 bg-white text-sm focus:outline-none focus:border-forest-600 box-border" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit Button (Generate Letter and Template Messages) -->
+            <div class="pt-2">
+              <button
+                type="submit"
+                id="auth-generate-btn"
+                class="w-full py-4 rounded-2xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2.5 cursor-pointer">
+                <i data-lucide="file-check-2" class="w-5 h-5"></i>
+                <span>Generate Letter and Template Messages</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- ================================================================
+               GENERATED RESULTS PANEL: IMAGE & PDF DOWNLOAD + TEMPLATE MESSAGES
+               ================================================================ -->
+          <div id="auth-results-panel" class="hidden mt-8 pt-8 border-t border-stone-200 space-y-6">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-widest text-forest-600 block">Generated Ready-to-Use Outputs</span>
+                <h3 class="font-serif-editorial text-2xl font-bold text-stone-900">Authorization Letter & Template Messages</h3>
+              </div>
+            </div>
+
+            <!-- Letter Output Card: Image Preview & Direct Save Buttons -->
+            <div class="bg-forest-50/60 rounded-3xl p-4 sm:p-6 border border-forest-100 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h4 class="font-bold text-stone-900 text-sm sm:text-base">Official Authorization Letter</h4>
+                  <p class="text-xs text-stone-600 mt-0.5">Generated as an image by default. Save directly to your device or download as PDF.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    id="btn-save-image"
+                    onclick="downloadGeneratedLetterImage()"
+                    class="px-4 py-2.5 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="image" class="w-4 h-4"></i>
+                    <span>Save Image to Device</span>
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-download-pdf"
+                    onclick="downloadGeneratedLetterPdf()"
+                    class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-stone-50 text-stone-800 border border-stone-300 font-bold text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer shadow-xs">
+                    <i data-lucide="file-down" class="w-4 h-4"></i>
+                    <span>Download as PDF</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- High-Res Letter Image Preview -->
+              <div class="overflow-hidden rounded-2xl border border-stone-200/90 bg-white flex justify-center p-2 sm:p-4 shadow-inner">
+                <img id="auth-preview-image" src="" alt="Authorization Letter Preview" class="max-h-[550px] w-auto rounded-lg shadow-sm object-contain" />
+              </div>
+            </div>
+
+            <!-- Template Messages Section (With Easy-Access Copy to Clipboard) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Message 1: Reservation Fee Message -->
+              <div class="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/90 flex flex-col justify-between gap-3 shadow-xs">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-forest-700">Message 1 • Guest Instructions</span>
+                    <span class="px-2 py-0.5 rounded-md bg-stone-100 text-stone-600 text-[10px] font-semibold">Reservation Fee</span>
+                  </div>
+                  <h4 class="font-bold text-stone-900 text-sm">Reservation Fee & Check-in Details</h4>
+                  <pre id="msg-reservation-fee" class="whitespace-pre-wrap font-sans text-xs text-stone-800 bg-stone-50 p-3.5 rounded-xl border border-stone-200/80 leading-relaxed font-mono-code select-all"></pre>
+                </div>
+                <button
+                  type="button"
+                  onclick="copyTemplateMessage('msg-reservation-fee', this)"
+                  class="w-full py-2.5 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer shadow-xs">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Copy to Clipboard</span>
+                </button>
+              </div>
+
+              <!-- Message 2: Admin Approval Message -->
+              <div class="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/90 flex flex-col justify-between gap-3 shadow-xs">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-forest-700">Message 2 • PMO / Lobby Guard</span>
+                    <span class="px-2 py-0.5 rounded-md bg-stone-100 text-stone-600 text-[10px] font-semibold">Admin Approval</span>
+                  </div>
+                  <h4 class="font-bold text-stone-900 text-sm">Submission to Metro Residences Admin</h4>
+                  <pre id="msg-admin-approval" class="whitespace-pre-wrap font-sans text-xs text-stone-800 bg-stone-50 p-3.5 rounded-xl border border-stone-200/80 leading-relaxed font-mono-code select-all"></pre>
+                </div>
+                <button
+                  type="button"
+                  onclick="copyTemplateMessage('msg-admin-approval', this)"
+                  class="w-full py-2.5 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer shadow-xs">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Copy to Clipboard</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 3: PARKING AUTHORIZATION LETTER (EMAIL TEMPLATES + CLIPBOARD)
+           ==================================================================== -->
+      <section id="panel-parking-auth" class="hidden space-y-6">
+        <div class="bg-white rounded-3xl p-4 sm:p-8 border border-stone-200/90 max-w-3xl mx-auto space-y-6 shadow-sm">
+          <div class="flex items-start justify-between gap-4 border-b border-stone-100 pb-5">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-forest-600">Metro Residences • Parking Authorization Email Templates</span>
+              <h2 class="font-serif-editorial text-2xl sm:text-3xl font-bold text-stone-900 mt-0.5">
+                Parking Authorization Letter
+              </h2>
+              <p class="text-xs text-stone-500 mt-1">
+                Pick a parking slot template, enter the covered dates, driver, and vehicle details, then copy the email subject and body. Does not affect the Availability calendar.
+              </p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-forest-50 text-forest-600 flex items-center justify-center shrink-0">
+              <i data-lucide="car" class="w-6 h-6"></i>
+            </div>
+          </div>
+
+          <form id="parking-auth-form" onsubmit="handleGenerateParkingAuth(event)" class="space-y-6">
+            <!-- 1. Select Parking Slot & Template -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
+                1. Select Parking Slot &amp; Tower Template *
+              </label>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <label class="relative flex items-start gap-3 p-4 rounded-2xl border-2 border-stone-200 has-[:checked]:border-forest-600 has-[:checked]:bg-forest-50/60 cursor-pointer transition">
+                  <input
+                    type="radio"
+                    name="parking_template"
+                    value="t16-basement"
+                    checked
+                    onchange="onParkingTemplateChange()"
+                    class="w-4 h-4 mt-0.5 accent-forest-600 shrink-0"
+                  />
+                  <div class="min-w-0">
+                    <span class="block text-sm font-bold text-stone-900">T16 Basement Parking</span>
+                    <span class="block text-xs text-forest-700 font-semibold mt-0.5">Slot B16P105 • T21-332</span>
+                    <span class="block text-[11px] text-stone-500 mt-0.5">Tower 16 lower ground lot 05</span>
+                  </div>
+                </label>
+
+                <label class="relative flex items-start gap-3 p-4 rounded-2xl border-2 border-stone-200 has-[:checked]:border-forest-600 has-[:checked]:bg-forest-50/60 cursor-pointer transition">
+                  <input
+                    type="radio"
+                    name="parking_template"
+                    value="open-parking"
+                    onchange="onParkingTemplateChange()"
+                    class="w-4 h-4 mt-0.5 accent-forest-600 shrink-0"
+                  />
+                  <div class="min-w-0">
+                    <span class="block text-sm font-bold text-stone-900">Open Parking</span>
+                    <span class="block text-xs text-forest-700 font-semibold mt-0.5">Slot P02-110 • Tower 2 Unit 733</span>
+                    <span class="block text-[11px] text-stone-500 mt-0.5">Open Parking Slot P02-110</span>
+                  </div>
+                </label>
+
+                <label class="relative flex items-start gap-3 p-4 rounded-2xl border-2 border-stone-200 has-[:checked]:border-forest-600 has-[:checked]:bg-forest-50/60 cursor-pointer transition">
+                  <input
+                    type="radio"
+                    name="parking_template"
+                    value="building-parking"
+                    onchange="onParkingTemplateChange()"
+                    class="w-4 h-4 mt-0.5 accent-forest-600 shrink-0"
+                  />
+                  <div class="min-w-0">
+                    <span class="block text-sm font-bold text-stone-900">Building Parking</span>
+                    <span class="block text-xs text-forest-700 font-semibold mt-0.5">Slot BP704029 • Tower 11 Unit 552</span>
+                    <span class="block text-[11px] text-stone-500 mt-0.5">Building Parking 4th Floor, Lot 29</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- 2. Covered Dates & Times -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-ivory border border-stone-200/90 space-y-4 overflow-hidden">
+              <label class="block text-xs font-bold uppercase tracking-wider text-stone-700">
+                2. Parking Dates &amp; Times *
+              </label>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 min-w-0">
+                <div class="min-w-0 w-full">
+                  <label for="park-date-in" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Check-in Date *
+                  </label>
+                  <input
+                    type="date"
+                    id="park-date-in"
+                    required
+                    onchange="onParkingDateTimeChanged()"
+                    class="block w-full min-w-0 max-w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-medium focus:outline-none focus:border-forest-600 box-border"
+                  />
+                </div>
+                <div class="min-w-0 w-full">
+                  <label for="park-date-out" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Check-out Date *
+                  </label>
+                  <input
+                    type="date"
+                    id="park-date-out"
+                    required
+                    onchange="onParkingDateTimeChanged()"
+                    class="block w-full min-w-0 max-w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-medium focus:outline-none focus:border-forest-600 box-border"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 min-w-0 pt-1 border-t border-stone-200/60">
+                <div class="min-w-0 w-full">
+                  <label for="park-time-in" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Check-in Time *
+                  </label>
+                  <input
+                    type="time"
+                    id="park-time-in"
+                    value="14:00"
+                    required
+                    onchange="onParkingFieldInput()"
+                    class="block w-full min-w-0 max-w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-medium focus:outline-none focus:border-forest-600 box-border"
+                  />
+                </div>
+                <div class="min-w-0 w-full">
+                  <label for="park-time-out" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Check-out Time *
+                  </label>
+                  <input
+                    type="time"
+                    id="park-time-out"
+                    value="12:00"
+                    required
+                    onchange="onParkingFieldInput()"
+                    class="block w-full min-w-0 max-w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-medium focus:outline-none focus:border-forest-600 box-border"
+                  />
+                </div>
+              </div>
+
+              <div class="pt-1 border-t border-stone-200/60 min-w-0">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <label for="park-date-covered" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600">
+                    Date Covered (Auto-Formatted • Editable Override) *
+                  </label>
+                  <button
+                    type="button"
+                    onclick="resetParkingDateCoveredAuto()"
+                    class="text-[11px] font-semibold text-forest-700 hover:underline cursor-pointer">
+                    Reset Auto-Format
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  id="park-date-covered"
+                  required
+                  placeholder="e.g. NOV 13-15"
+                  oninput="onParkingDateCoveredInput()"
+                  class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-semibold focus:outline-none focus:border-forest-600 box-border"
+                />
+              </div>
+            </div>
+
+            <!-- 3. Driver, Vehicle & Aligned Tower/Unit Details -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-ivory border border-stone-200/90 space-y-4 overflow-hidden">
+              <label class="block text-xs font-bold uppercase tracking-wider text-stone-700">
+                3. Driver, Vehicle &amp; Unit Details *
+              </label>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 min-w-0">
+                <div class="min-w-0">
+                  <label for="park-driver-name" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Driver's / Guest's Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    id="park-driver-name"
+                    required
+                    placeholder="e.g. LOUIE MARTIN"
+                    oninput="onParkingFieldInput()"
+                    class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:border-forest-600 box-border"
+                  />
+                </div>
+                <div class="min-w-0">
+                  <label for="park-driver-phone" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Contact Number *
+                  </label>
+                  <input
+                    type="text"
+                    id="park-driver-phone"
+                    required
+                    placeholder="e.g. 09603076063"
+                    oninput="onParkingFieldInput()"
+                    class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:border-forest-600 box-border"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 min-w-0">
+                <div class="min-w-0">
+                  <label for="park-plate-number" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Plate Number *
+                  </label>
+                  <input
+                    type="text"
+                    id="park-plate-number"
+                    required
+                    placeholder="e.g. 853QBW or NDF 8788"
+                    oninput="onParkingFieldInput()"
+                    class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-mono-code focus:outline-none focus:border-forest-600 box-border"
+                  />
+                </div>
+                <div class="min-w-0">
+                  <label for="park-tower-unit" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Tower &amp; Unit (Aligned Default) *
+                  </label>
+                  <input
+                    type="text"
+                    id="park-tower-unit"
+                    required
+                    value="T21-332"
+                    placeholder="e.g. T21-332"
+                    oninput="onParkingFieldInput()"
+                    class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:border-forest-600 box-border"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 min-w-0">
+                <div class="min-w-0">
+                  <label for="park-vehicle-model" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Vehicle Make / Model *
+                  </label>
+                  <input
+                    type="text"
+                    id="park-vehicle-model"
+                    required
+                    placeholder="e.g. HONDA CLICK or FORD WILDTRAK"
+                    oninput="onParkingFieldInput()"
+                    class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:border-forest-600 box-border"
+                  />
+                </div>
+                <div class="min-w-0">
+                  <label for="park-vehicle-color" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Vehicle Color *
+                  </label>
+                  <input
+                    type="text"
+                    id="park-vehicle-color"
+                    required
+                    placeholder="e.g. WHITE or SILVER"
+                    oninput="onParkingFieldInput()"
+                    class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:border-forest-600 box-border"
+                  />
+                </div>
+              </div>
+
+              <!-- Building Parking Extra Field: Kind of Vehicle -->
+              <div id="park-vehicle-kind-wrapper" class="hidden min-w-0">
+                <label for="park-vehicle-kind" class="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                  Kind of Vehicle (Building Parking) *
+                </label>
+                <input
+                  type="text"
+                  id="park-vehicle-kind"
+                  list="park-vehicle-kind-list"
+                  placeholder="e.g. SUV, Sedan, MPV, Motorcycle"
+                  oninput="onParkingFieldInput()"
+                  class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:border-forest-600 box-border"
+                />
+                <datalist id="park-vehicle-kind-list">
+                  <option value="SUV"></option>
+                  <option value="Sedan"></option>
+                  <option value="MPV"></option>
+                  <option value="Crossover"></option>
+                  <option value="Pickup"></option>
+                  <option value="Van"></option>
+                  <option value="Motorcycle"></option>
+                </datalist>
+              </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+              <button
+                type="submit"
+                id="park-generate-btn"
+                class="flex-1 py-4 px-6 rounded-2xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2.5 cursor-pointer">
+                <i data-lucide="mail-check" class="w-5 h-5"></i>
+                <span>Generate Email Subject &amp; Body</span>
+              </button>
+              <button
+                type="button"
+                onclick="resetParkingAuthForm()"
+                class="py-4 px-5 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs sm:text-sm transition cursor-pointer">
+                Clear Fields
+              </button>
+            </div>
+          </form>
+
+          <!-- ================================================================
+               PARKING EMAIL OUTPUT: 2 COPY-TO-CLIPBOARD BOXES (SUBJECT + BODY)
+               ================================================================ -->
+          <div id="parking-results-panel" class="mt-8 pt-8 border-t border-stone-200 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-widest text-forest-600 block">Ready to Copy &amp; Paste</span>
+                <h3 class="font-serif-editorial text-2xl font-bold text-stone-900">Email Subject &amp; Email Body</h3>
+              </div>
+              <span id="park-active-template-badge" class="px-3 py-1 rounded-full bg-forest-50 border border-forest-100 text-forest-700 text-xs font-bold">
+                T16 Basement Parking
+              </span>
+            </div>
+
+            <!-- Box 1: Email Subject -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/90 space-y-3 shadow-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-forest-700 block">1 • Email Subject</span>
+                  <h4 class="font-bold text-stone-900 text-sm">Subject Line</h4>
+                </div>
+                <button
+                  type="button"
+                  onclick="copyTemplateMessage('park-output-subject', this, 'Email subject copied to clipboard!')"
+                  class="px-4 py-2 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer shadow-xs">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Copy Subject</span>
+                </button>
+              </div>
+              <pre id="park-output-subject" class="whitespace-pre-wrap break-words font-mono-code text-xs sm:text-sm font-semibold text-stone-900 bg-stone-50 p-3.5 rounded-xl border border-stone-200/80 select-all"></pre>
+            </div>
+
+            <!-- Box 2: Email Body -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/90 space-y-3 shadow-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-forest-700 block">2 • Email Body</span>
+                  <h4 class="font-bold text-stone-900 text-sm">Message Body</h4>
+                </div>
+                <button
+                  type="button"
+                  onclick="copyTemplateMessage('park-output-body', this, 'Email body copied to clipboard!')"
+                  class="px-4 py-2 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer shadow-xs">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Copy Body</span>
+                </button>
+              </div>
+              <pre id="park-output-body" class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-stone-800 bg-stone-50 p-4 rounded-xl border border-stone-200/80 leading-relaxed select-all"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 4: ADMIN LOGIN CREDENTIALS & SECURITY
+           ==================================================================== -->
+      <section id="panel-security" class="hidden space-y-6">
+        <form onsubmit="handleChangePassword(event)" class="bg-white rounded-3xl p-4 sm:p-8 border border-stone-200/90 space-y-5 max-w-2xl mx-auto shadow-sm">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-forest-600">Login Lock Screen Security</span>
+              <h3 class="font-serif-editorial text-xl sm:text-2xl font-bold text-stone-900 mt-0.5">Admin Login Credentials</h3>
+              <p class="text-xs text-stone-500 mt-1">Change your default login email for the lock screen or update your admin owner password.</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-forest-50 text-forest-600 flex items-center justify-center shrink-0">
+              <i data-lucide="key-round" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="space-y-4 pt-1">
+            <div>
+              <label class="block text-xs font-bold uppercase text-stone-700 mb-1">
+                Admin Login Lock Email *
+              </label>
+              <input
+                type="email"
+                id="sec-login-email"
+                required
+                placeholder="e.g. demo@havenstay.com"
+                class="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-ivory text-sm focus:outline-none focus:border-forest-600"
+              />
+              <p class="text-[11px] text-stone-400 mt-1">
+                This is the email address required to unlock the Admin Dashboard on the login gate.
+              </p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4 pt-1">
+              <div>
+                <label class="block text-xs font-bold uppercase text-stone-700 mb-1">Current Password *</label>
+                <input
+                  type="password"
+                  id="sec-current-pass"
+                  required
+                  placeholder="Enter current password"
+                  class="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-ivory text-sm focus:outline-none focus:border-forest-600"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-stone-700 mb-1">
+                  New Password <span class="text-stone-400 font-normal">(Optional)</span>
+                </label>
+                <input
+                  type="password"
+                  id="sec-new-pass"
+                  minlength="6"
+                  placeholder="Leave blank to keep current"
+                  class="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-ivory text-sm focus:outline-none focus:border-forest-600"
+                />
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" id="sec-save-btn" class="px-6 py-3 rounded-xl bg-forest-600 hover:bg-forest-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+            Update Login Credentials
+          </button>
+        </form>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ======================================================================
+       MODAL: BOOKING & GUEST DETAILS INSPECTOR (FROM AUTH LETTER)
+       ====================================================================== -->
+  <div id="booking-details-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto" onclick="closeBookingDetailsModal()">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-stone-200 space-y-5 my-auto" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-3 border-b border-stone-100 pb-4">
+        <div>
+          <span id="modal-booking-tower-badge" class="px-2.5 py-0.5 rounded-md bg-forest-50 text-forest-700 text-[11px] font-bold uppercase tracking-wider inline-block mb-1">
+            Maple Wing • Unit 101
+          </span>
+          <h3 id="modal-booking-title" class="font-serif-editorial text-2xl font-bold text-stone-900">
+            Booking & Guest Details
+          </h3>
+          <p id="modal-booking-dates" class="text-xs font-semibold text-stone-500 mt-0.5">
+            Nov 7, 2026 → Nov 8, 2026
+          </p>
+        </div>
+        <button type="button" onclick="closeBookingDetailsModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center text-sm font-bold transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Details Content (Injected Dynamically) -->
+      <div id="modal-booking-body" class="space-y-4 text-xs"></div>
+
+      <!-- Action Buttons -->
+      <div class="pt-2 flex flex-col sm:flex-row items-center gap-2.5 border-t border-stone-100">
+        <button
+          type="button"
+          id="modal-btn-open-auth"
+          class="w-full py-2.5 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-bold transition flex items-center justify-center gap-2 cursor-pointer text-xs shadow-xs">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span>Open in Auth Letter Generator</span>
+        </button>
+        <button
+          type="button"
+          id="modal-btn-unblock"
+          class="w-full py-2.5 rounded-xl bg-stone-100 hover:bg-red-50 hover:text-red-700 text-stone-700 border border-stone-200 font-bold transition flex items-center justify-center gap-2 cursor-pointer text-xs">
+          <i data-lucide="unlock" class="w-4 h-4"></i>
+          <span>Mark Available (Unblock)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Toast Container -->
+  <div id="admin-toast-container" class="fixed bottom-4 left-3 right-3 sm:left-auto sm:right-5 sm:bottom-5 z-50 space-y-2 sm:max-w-sm sm:w-full pointer-events-none"></div>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

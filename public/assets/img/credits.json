@@ -1,0 +1,90 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-m61777177-960.jpg",
+   "files": [
+    "photo-m61777177-500.jpg",
+    "photo-m61777177-960.jpg"
+   ],
+   "id": "m61777177",
+   "alt": "Stack of folded wool blankets, grey, lime and pale knit, on a dark wooden table in warm light",
+   "by": "Kelly Sikkema",
+   "licence": "CC0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Kelly_Sikkema_2016-03-09_(Unsplash).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-m61847874-960.jpg",
+   "files": [
+    "photo-m61847874-500.jpg",
+    "photo-m61847874-960.jpg"
+   ],
+   "id": "m61847874",
+   "alt": "Grey linen on an unmade bed against white boarded walls",
+   "by": "Bekah Russom",
+   "licence": "CC0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Bekah_Russom_2017-04-02_(Unsplash).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-m61856012.jpg",
+   "files": [
+    "photo-m61856012-500.jpg",
+    "photo-m61856012-960.jpg",
+    "photo-m61856012.jpg"
+   ],
+   "id": "m61856012",
+   "alt": "A striped linen pillow on a white bed, a wall lamp and window light behind",
+   "by": "Nik Lanús",
+   "licence": "CC0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Buenos_Aires,_Argentina_(Unsplash_YMOHw3F1Hdk).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-d88-960.jpg",
+   "files": [
+    "photo-d88-500.jpg",
+    "photo-d88-960.jpg"
+   ],
+   "id": "d88",
+   "alt": "Cream ceramic table lamp on a glossy side table, low sun throwing long shadows across a white wall",
+   "by": "LoMit",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Lamp_with_a_lampshade_illuminated_by_sunlight.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-m61880133-960.jpg",
+   "files": [
+    "photo-m61880133-500.jpg",
+    "photo-m61880133-960.jpg"
+   ],
+   "id": "m61880133",
+   "alt": "Cushions on a window seat under a white blind, a small lamp on the sill",
+   "by": "Irene van der Poel",
+   "licence": "CC0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Cozy_bed_by_a_windowsill_(Unsplash).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-m61777357-960.jpg",
+   "files": [
+    "photo-m61777357-500.jpg",
+    "photo-m61777357-960.jpg"
+   ],
+   "id": "m61777357",
+   "alt": "Window above an unmade bed in grey striped linen, steam rising from the street outside",
+   "by": "Viktoria Hall-Waldhauser",
+   "licence": "CC0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Bedroom_window_(Unsplash).jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}

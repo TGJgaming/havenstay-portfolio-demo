@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en" data-type="place">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="page-type" content="place" />
+  <meta name="site-kind" content="other" />
+  <meta name="page-kind" content="place" />
+  <title>Suite B (Cedar Wing • Unit 202) — HavenStay Suites</title>
+  <meta name="description" content="Suite B at HavenStay Suites (Cedar Wing, Unit 202). Full double bed + sofa bed, dual 55-inch &amp; 43-inch Smart TVs, wireless karaoke, and work desk." />
+
+  <!-- Dealt Typography: Fraunces & Figtree -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..600,0..100,0..1&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ground: '#ffffff',
+            surface: '#f4f4f2',
+            navy: { DEFAULT: '#1f2b4d', muted: '#646b81' },
+            ambertab: '#f7941d'
+          },
+          fontFamily: {
+            display: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Figtree', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-white text-[#1f2b4d] font-sans antialiased selection:bg-[#f7941d]/20 selection:text-[#1f2b4d]">
+
+  <!-- ======================================================================
+       HEADER NAVIGATION
+       ====================================================================== -->
+  <header class="sticky top-0 z-40 bg-white border-b border-[#e2e2de]">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="inline-flex items-center gap-2.5 text-sm font-medium text-[#1f2b4d] hover:text-[#c26a08] transition">
+        <span>&larr;</span>
+        <span>Back to Availability</span>
+      </a>
+
+      <a href="/" class="hidden sm:flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 bg-[#f7941d] inline-block"></span>
+        <span class="font-display text-xl text-[#1f2b4d]">HavenStay Suites</span>
+      </a>
+
+      <div class="flex items-center gap-3">
+        <a
+          href="/unit-1.html"
+          class="btn-step px-3.5 py-2 border border-[#e2e2de] bg-[#f4f4f2] text-xs font-medium text-[#1f2b4d] hover:border-[#1f2b4d] transition"
+        >
+          Switch to Suite A &rarr;
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ====================================================================
+         SUITE HEADER + PHOTO GALLERY
+         ==================================================================== -->
+    <section class="py-12 sm:py-16 border-b border-[#e2e2de]">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="max-w-2xl space-y-3">
+            <p class="text-xs font-medium uppercase tracking-[0.16em] text-[#646b81]">
+              Cedar Wing &bull; Unit 202 &bull; Dual-Screen Chill Lounge
+            </p>
+            <h1 class="font-display text-4xl sm:text-5xl text-[#1f2b4d]">
+              Suite B
+            </h1>
+            <p class="text-base text-[#646b81] leading-relaxed">
+              A quiet, bright dual-screen lounge built for movie nights and remote workdays. Combines a full double bed + sofa bed with 55-inch and 43-inch Smart TVs and wireless karaoke.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <a
+              href="/#availability"
+              class="btn-step px-5 py-3 bg-[#1f2b4d] text-white text-sm font-medium hover:bg-[#2a3964] transition"
+            >
+              Check Suite B Availability
+            </a>
+            <button
+              type="button"
+              onclick="showDemoMessengerNotice()"
+              class="btn-step px-5 py-3 bg-[#f7941d] text-[#1f2b4d] text-sm font-semibold hover:bg-[#ffa336] transition cursor-pointer"
+            >
+              Book Suite B
+            </button>
+          </div>
+        </div>
+
+        <!-- Editorial Photo Grid (No Captions on Photos) -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <button
+            type="button"
+            onclick="openLightbox('assets/img/photo-m61847874-960.jpg')"
+            class="md:col-span-7 aspect-[3/2] overflow-hidden bg-[#f4f4f2] border border-[#e2e2de] group cursor-zoom-in p-0"
+          >
+            <img
+              src="assets/img/photo-m61847874-960.jpg"
+              srcset="assets/img/photo-m61847874-500.jpg 500w, assets/img/photo-m61847874-960.jpg 960w"
+              sizes="(max-width: 767px) 100vw, 58vw"
+              width="960"
+              height="768"
+              alt="Grey linen on an unmade bed against white boarded walls"
+              loading="eager"
+              decoding="async"
+              data-source="library-057"
+              data-subject="detail"
+              style="object-position: 70% 60%"
+              class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-500"
+            />
+          </button>
+
+          <div class="md:col-span-5 grid grid-cols-2 gap-4">
+            <button
+              type="button"
+              onclick="openLightbox('assets/img/photo-m61777357-960.jpg')"
+              class="col-span-2 aspect-[16/10] overflow-hidden bg-[#f4f4f2] border border-[#e2e2de] group cursor-zoom-in p-0"
+            >
+              <img
+                src="assets/img/photo-m61777357-960.jpg"
+                srcset="assets/img/photo-m61777357-500.jpg 500w, assets/img/photo-m61777357-960.jpg 960w"
+                sizes="(max-width: 767px) 100vw, 40vw"
+                width="960"
+                height="1280"
+                alt="Window above an unmade bed in grey striped linen, steam rising from the street outside"
+                loading="lazy"
+                decoding="async"
+                data-source="library-057"
+                data-subject="detail"
+                class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-500"
+              />
+            </button>
+
+            <button
+              type="button"
+              onclick="openLightbox('assets/img/photo-m61880133-960.jpg')"
+              class="aspect-square overflow-hidden bg-[#f4f4f2] border border-[#e2e2de] group cursor-zoom-in p-0"
+            >
+              <img
+                src="assets/img/photo-m61880133-960.jpg"
+                srcset="assets/img/photo-m61880133-500.jpg 500w, assets/img/photo-m61880133-960.jpg 960w"
+                sizes="(max-width: 767px) 50vw, 20vw"
+                width="960"
+                height="1455"
+                alt="Cushions on a window seat under a white blind, a small lamp on the sill"
+                loading="lazy"
+                decoding="async"
+                data-source="library-057"
+                data-subject="detail"
+                class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-500"
+              />
+            </button>
+
+            <button
+              type="button"
+              onclick="openLightbox('assets/img/photo-m61777177-960.jpg')"
+              class="aspect-square overflow-hidden bg-[#f4f4f2] border border-[#e2e2de] group cursor-zoom-in p-0"
+            >
+              <img
+                src="assets/img/photo-m61777177-960.jpg"
+                srcset="assets/img/photo-m61777177-500.jpg 500w, assets/img/photo-m61777177-960.jpg 960w"
+                sizes="(max-width: 767px) 50vw, 20vw"
+                width="960"
+                height="623"
+                alt="Stack of folded wool blankets, grey, lime and pale knit, on a dark wooden table in warm light"
+                loading="lazy"
+                decoding="async"
+                data-source="library-057"
+                data-subject="detail"
+                style="object-position: 45% 50%"
+                class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-500"
+              />
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SPECS & INCLUSIONS (TWO-COLUMN EDITORIAL TABLE)
+         ==================================================================== -->
+    <section class="py-14 sm:py-16 bg-[#f4f4f2] border-b border-[#e2e2de]">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div class="lg:col-span-5 space-y-6">
+          <h2 class="font-display text-3xl text-[#1f2b4d]">Stay Schedule &amp; Rates</h2>
+          <dl class="divide-y divide-[#e2e2de] border-y border-[#e2e2de] text-base">
+            <div class="py-3.5 flex justify-between gap-4">
+              <dt class="text-[#646b81]">Check-in / Check-out (22h)</dt>
+              <dd class="font-medium text-[#1f2b4d]">4:00 PM / 2:00 PM</dd>
+            </div>
+            <div class="py-3.5 flex justify-between gap-4">
+              <dt class="text-[#646b81]">10-Hour Daytime Stay</dt>
+              <dd class="font-medium text-[#1f2b4d]">Flexible Window (₱1,200–₱1,400)</dd>
+            </div>
+            <div class="py-3.5 flex justify-between gap-4">
+              <dt class="text-[#646b81]">Overnight Rate</dt>
+              <dd class="font-medium text-[#1f2b4d]">₱1,800 Weekday / ₱2,000 Weekend</dd>
+            </div>
+            <div class="py-3.5 flex justify-between gap-4">
+              <dt class="text-[#646b81]">Guest Capacity</dt>
+              <dd class="font-medium text-[#1f2b4d]">Up to 4 Guests</dd>
+            </div>
+            <div class="py-3.5 flex justify-between gap-4">
+              <dt class="text-[#646b81]">Sleeping Setup</dt>
+              <dd class="font-medium text-[#1f2b4d]">Double Bed + Sofa Bed</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="lg:col-span-7 space-y-6">
+          <h2 class="font-display text-3xl text-[#1f2b4d]">What is inside Suite B</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-base text-[#1f2b4d]">
+            <div class="border-t border-[#e2e2de] pt-3">
+              <p class="font-medium">Dual-Screen Lounge</p>
+              <p class="text-[#646b81] mt-1">55-inch 4K Smart TV in the main living area plus a 43-inch Smart TV by the bed, paired with wireless karaoke mics.</p>
+            </div>
+            <div class="border-t border-[#e2e2de] pt-3">
+              <p class="font-medium">Kitchenette &amp; Dining</p>
+              <p class="text-[#646b81] mt-1">Induction cooker, range hood, refrigerator, microwave, electric kettle, and tableware for four.</p>
+            </div>
+            <div class="border-t border-[#e2e2de] pt-3">
+              <p class="font-medium">Work &amp; Connectivity</p>
+              <p class="text-[#646b81] mt-1">Dedicated fiber Wi-Fi, compact desk corner, warm ambient lighting, and split-type air conditioning.</p>
+            </div>
+            <div class="border-t border-[#e2e2de] pt-3">
+              <p class="font-medium">Building &amp; Security</p>
+              <p class="text-[#646b81] mt-1">24/7 front desk security, swimming pool access (nominal property pass fee), and nearby cafes and groceries.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         FREQUENTLY ASKED QUESTIONS (STATIC EDITORIAL LIST)
+         ==================================================================== -->
+    <section class="py-14 sm:py-16 bg-white border-b border-[#e2e2de]">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div class="lg:col-span-4 space-y-2">
+          <p class="text-xs font-medium uppercase tracking-[0.16em] text-[#646b81]">House Notes</p>
+          <h2 class="font-display text-3xl text-[#1f2b4d]">Common questions</h2>
+        </div>
+
+        <div class="lg:col-span-8 divide-y divide-[#e2e2de] border-t border-[#e2e2de]">
+          <div class="py-5 space-y-1.5">
+            <h3 class="text-base font-semibold text-[#1f2b4d]">Why is check-in at 4:00 PM for Suite B?</h3>
+            <p class="text-base text-[#646b81]">Suite B uses a 4:00 PM check-in / 2:00 PM check-out schedule so guests still get a full 22-hour stay while allowing midday turnover.</p>
+          </div>
+          <div class="py-5 space-y-1.5">
+            <h3 class="text-base font-semibold text-[#1f2b4d]">How does the reservation fee work?</h3>
+            <p class="text-base text-[#646b81]">A ₱1,000 refundable security deposit holds your dates upon booking, with the remaining balance settled upon check-in.</p>
+          </div>
+          <div class="py-5 space-y-1.5">
+            <h3 class="text-base font-semibold text-[#1f2b4d]">Are valid IDs required for all guests?</h3>
+            <p class="text-base text-[#646b81]">Yes. Building security requires a government-issued ID for each registered guest listed on the authorization letter prior to check-in.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-[#1f2b4d] text-white py-10">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-white/65">
+      <p>HavenStay Suites &bull; Suite B (Cedar Wing Unit 202) &bull; Metro Residences</p>
+      <p>Photographs: Bekah Russom, Viktoria Hall-Waldhauser, Irene van der Poel &amp; Kelly Sikkema (CC0) via Wikimedia Commons</p>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-[#1f2b4d]/92 flex items-center justify-center p-4" onclick="closeLightbox()">
+    <button type="button" onclick="closeLightbox()" class="absolute top-5 right-5 w-10 h-10 bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg cursor-pointer">&times;</button>
+    <img id="lightbox-img" src="" alt="Suite B detail view" class="max-h-[85vh] max-w-full object-contain border border-white/20" onclick="event.stopPropagation()" />
+  </div>
+
+  <!-- Floating Messenger / Book Now Button -->
+  <a
+    id="floating-messenger-btn"
+    href="#demo-messenger"
+    onclick="event.preventDefault(); showDemoMessengerNotice();"
+    class="btn-step fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-50 inline-flex items-center gap-2.5 px-4 sm:px-5 py-3 bg-[#1f2b4d] text-white font-medium text-sm sm:text-base border border-white/15 shadow-lg hover:bg-[#2a3964] group cursor-pointer"
+    aria-label="Book Now on Facebook Messenger"
+  >
+    <span class="w-6 h-6 rounded-full bg-[#f7941d] text-[#1f2b4d] flex items-center justify-center shrink-0">
+      <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+        <path d="M12 2C6.477 2 2 6.145 2 11.258c0 2.91 1.455 5.518 3.735 7.184V22l3.415-1.874c.905.251 1.865.388 2.85.388 5.523 0 10-4.145 10-9.256C22 6.145 17.523 2 12 2zm1.066 12.443l-2.556-2.727-4.988 2.727 5.485-5.824 2.62 2.727 4.924-2.727-5.485 5.824z"/>
+      </svg>
+    </span>
+    <span class="tracking-tight">Book Now!</span>
+  </a>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/app.js"></script>
+  <script>
+    function openLightbox(src) {
+      const modal = document.getElementById("lightbox-modal");
+      const img = document.getElementById("lightbox-img");
+      if (modal && img) {
+        img.src = src;
+        modal.classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+      }
+    }
+    function closeLightbox() {
+      const modal = document.getElementById("lightbox-modal");
+      if (modal) {
+        modal.classList.add("hidden");
+        document.body.style.overflow = "";
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en" data-type="place">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="page-type" content="place" />
+  <meta name="site-kind" content="other" />
+  <meta name="page-kind" content="place" />
+  <title>HavenStay Suites — Live Availability &amp; Boutique Stays</title>
+  <meta name="description" content="Check live availability for Suite A and Suite B at HavenStay Suites, Metro Residences. Flexible 22-hour overnight and 10-hour daytime stays." />
+
+  <!-- Dealt Typography: Fraunces (Display 400) & Figtree (Body 400-600) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..600,0..100,0..1&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ground: '#ffffff',
+            surface: '#f4f4f2',
+            navy: {
+              DEFAULT: '#1f2b4d',
+              muted: '#646b81'
+            },
+            ambertab: '#f7941d'
+          },
+          fontFamily: {
+            display: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Figtree', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Supabase JS Client (Optional Cloud Realtime) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-white text-[#1f2b4d] font-sans antialiased selection:bg-[#f7941d]/20 selection:text-[#1f2b4d]">
+
+  <!-- ======================================================================
+       HEADER NAVIGATION (FLAT, HAIRLINE, NO BLUR)
+       ====================================================================== -->
+  <header class="sticky top-0 z-40 bg-white border-b border-[#e2e2de]">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-3 group shrink-0">
+        <span class="w-3 h-3 bg-[#f7941d] inline-block shrink-0"></span>
+        <span class="font-display text-xl sm:text-2xl text-[#1f2b4d] tracking-tight">
+          HavenStay Suites
+        </span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-[#646b81]">
+        <a href="#availability" class="hover:text-[#1f2b4d] transition">Availability</a>
+        <a href="/unit-1.html" class="hover:text-[#1f2b4d] transition">Suite A</a>
+        <a href="/unit-2.html" class="hover:text-[#1f2b4d] transition">Suite B</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <a
+          href="/admin"
+          class="btn-step px-3.5 py-2 border border-[#1f2b4d]/25 text-xs font-medium text-[#1f2b4d] hover:border-[#1f2b4d] hover:bg-[#f4f4f2] transition"
+        >
+          Admin Portal
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ====================================================================
+         SCREEN 1: COMPACT HERO HEADER + LIVE DUAL AVAILABILITY CALENDARS
+         ==================================================================== -->
+    <section id="availability" class="py-10 sm:py-14 border-b border-[#e2e2de]">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-8">
+        <!-- Editorial Intro Row -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="max-w-2xl space-y-3">
+            <p class="text-xs font-medium uppercase tracking-[0.16em] text-[#646b81]">
+              Metro Residences &bull; Central District &bull; 22-Hour &amp; 10-Hour Stays
+            </p>
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-[54px] text-[#1f2b4d] leading-[1.06]">
+              Two private suites, checked live by the day.
+            </h1>
+            <p class="text-base text-[#646b81] leading-relaxed">
+              See open dates for Suite A and Suite B below. Pick the room that fits your schedule and message us directly to hold your stay.
+            </p>
+          </div>
+
+          <!-- Month Switcher & Key Legend -->
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3 shrink-0">
+            <div class="flex items-center gap-4 text-xs font-medium text-[#646b81] px-1">
+              <span class="inline-flex items-center gap-2">
+                <span class="w-3 h-3 border border-[#1f2b4d]/35 bg-white inline-block"></span>
+                <span>Available</span>
+              </span>
+              <span class="inline-flex items-center gap-2">
+                <span class="w-3 h-3 border border-[#e2e2de] bg-[#f4f4f2] inline-block"></span>
+                <span>Unavailable</span>
+              </span>
+            </div>
+
+            <div class="inline-flex items-center bg-[#f4f4f2] border border-[#e2e2de] p-1">
+              <button
+                type="button"
+                onclick="changeCustomerMonth(-1)"
+                class="w-9 h-9 bg-white border border-[#e2e2de] text-[#1f2b4d] flex items-center justify-center hover:border-[#1f2b4d] transition cursor-pointer"
+                aria-label="Previous Month"
+              >
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <span id="customer-cal-month-label" class="font-display text-base text-[#1f2b4d] min-w-[144px] text-center px-3">
+                December 2026
+              </span>
+              <button
+                type="button"
+                onclick="changeCustomerMonth(1)"
+                class="w-9 h-9 bg-white border border-[#e2e2de] text-[#1f2b4d] flex items-center justify-center hover:border-[#1f2b4d] transition cursor-pointer"
+                aria-label="Next Month"
+              >
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+              <button
+                type="button"
+                onclick="resetCustomerMonth()"
+                class="ml-1 px-3 h-9 text-xs font-medium text-[#1f2b4d] hover:bg-white transition cursor-pointer"
+              >
+                Today
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Side-by-Side Live Availability Calendars -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+          <!-- LEFT: SUITE A -->
+          <div class="bg-white border border-[#e2e2de]">
+            <div class="bg-[#1f2b4d] text-white px-5 py-4 flex items-center justify-between gap-4">
+              <div>
+                <span class="text-[11px] font-medium uppercase tracking-[0.14em] text-white/75 block">
+                  Maple Wing &bull; Unit 101
+                </span>
+                <h2 class="font-display text-2xl text-white mt-0.5">Suite A</h2>
+              </div>
+              <a
+                href="/unit-1.html"
+                class="btn-step px-3.5 py-2 bg-[#f7941d] text-[#1f2b4d] text-xs font-semibold hover:bg-[#ffa336] transition shrink-0"
+              >
+                View Suite A &rarr;
+              </a>
+            </div>
+
+            <div class="p-4 sm:p-5">
+              <div class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-[11px] font-medium uppercase tracking-wider text-[#646b81] mb-2">
+                <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+              </div>
+              <div id="cal-grid-suite-a" class="grid grid-cols-7 gap-1 sm:gap-1.5">
+                <!-- Populated live by app.js -->
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: SUITE B -->
+          <div class="bg-white border border-[#e2e2de]">
+            <div class="bg-[#f4f4f2] text-[#1f2b4d] px-5 py-4 border-b border-[#e2e2de] flex items-center justify-between gap-4">
+              <div>
+                <span class="text-[11px] font-medium uppercase tracking-[0.14em] text-[#646b81] block">
+                  Cedar Wing &bull; Unit 202
+                </span>
+                <h2 class="font-display text-2xl text-[#1f2b4d] mt-0.5">Suite B</h2>
+              </div>
+              <a
+                href="/unit-2.html"
+                class="btn-step px-3.5 py-2 border border-[#1f2b4d] text-[#1f2b4d] text-xs font-semibold hover:bg-[#1f2b4d] hover:text-white transition shrink-0"
+              >
+                View Suite B &rarr;
+              </a>
+            </div>
+
+            <div class="p-4 sm:p-5">
+              <div class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-[11px] font-medium uppercase tracking-wider text-[#646b81] mb-2">
+                <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+              </div>
+              <div id="cal-grid-suite-b" class="grid grid-cols-7 gap-1 sm:gap-1.5">
+                <!-- Populated live by app.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SCREEN 2: THE SUITES (ARCHITECTURAL TWO-COLUMN OFFER)
+         ==================================================================== -->
+    <section id="suites" class="py-16 sm:py-20 bg-[#f4f4f2] border-b border-[#e2e2de]">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div class="space-y-2">
+            <p class="text-xs font-medium uppercase tracking-[0.16em] text-[#646b81]">The Rooms</p>
+            <h2 class="font-display text-3xl sm:text-4xl text-[#1f2b4d]">
+              Two distinct layouts under one roof
+            </h2>
+          </div>
+          <p class="text-sm text-[#646b81] max-w-md">
+            Both suites include fast fiber Wi-Fi, crisp linens, a full kitchenette, and flexible overnight or 10-hour stays.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <!-- Suite A Card -->
+          <a href="/unit-1.html" class="editorial-card-link group block bg-white border border-[#e2e2de] hover:border-[#1f2b4d]">
+            <div class="aspect-[3/2] overflow-hidden bg-[#f4f4f2] border-b border-[#e2e2de]">
+              <img
+                id="card-img-unit-1"
+                src="assets/img/photo-m61856012.jpg"
+                srcset="assets/img/photo-m61856012-500.jpg 500w, assets/img/photo-m61856012-960.jpg 960w, assets/img/photo-m61856012.jpg 1280w"
+                sizes="(max-width: 767px) 100vw, 50vw"
+                width="1280"
+                height="853"
+                alt="A striped linen pillow on a white bed, a wall lamp and window light behind"
+                loading="lazy"
+                decoding="async"
+                data-source="library-057"
+                data-subject="detail"
+                style="object-position: 65% 55%"
+                class="editorial-photo w-full h-full object-cover"
+              />
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-4">
+              <div class="flex items-baseline justify-between gap-4">
+                <h3 class="font-display text-2xl sm:text-3xl text-[#1f2b4d]">Suite A</h3>
+                <span class="text-xs font-medium uppercase tracking-[0.14em] text-[#646b81]">Maple Wing &bull; Unit 101</span>
+              </div>
+
+              <p class="text-base text-[#646b81] leading-relaxed">
+                Built around a Queen bed + pull-out setup, a 55-inch 4K TV with PlayStation 5 (26 games), karaoke, and a custom counter bar.
+              </p>
+
+              <ul class="pt-3 border-t border-[#e2e2de] space-y-1.5 text-base text-[#1f2b4d]">
+                <li>Check-in 2:00 PM &middot; Check-out 12:00 PM (22h)</li>
+                <li>Up to 4 guests &middot; Pool &amp; balcony access</li>
+              </ul>
+
+              <div class="pt-2 inline-flex items-center gap-2 text-sm font-semibold text-[#1f2b4d] group-hover:text-[#c26a08] transition">
+                <span>Explore Suite A details</span>
+                <span>&rarr;</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Suite B Card -->
+          <a href="/unit-2.html" class="editorial-card-link group block bg-white border border-[#e2e2de] hover:border-[#1f2b4d]">
+            <div class="aspect-[3/2] overflow-hidden bg-[#f4f4f2] border-b border-[#e2e2de]">
+              <img
+                id="card-img-unit-2"
+                src="assets/img/photo-m61847874-960.jpg"
+                srcset="assets/img/photo-m61847874-500.jpg 500w, assets/img/photo-m61847874-960.jpg 960w"
+                sizes="(max-width: 767px) 100vw, 50vw"
+                width="960"
+                height="768"
+                alt="Grey linen on an unmade bed against white boarded walls"
+                loading="lazy"
+                decoding="async"
+                data-source="library-057"
+                data-subject="detail"
+                style="object-position: 70% 60%"
+                class="editorial-photo w-full h-full object-cover"
+              />
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-4">
+              <div class="flex items-baseline justify-between gap-4">
+                <h3 class="font-display text-2xl sm:text-3xl text-[#1f2b4d]">Suite B</h3>
+                <span class="text-xs font-medium uppercase tracking-[0.14em] text-[#646b81]">Cedar Wing &bull; Unit 202</span>
+              </div>
+
+              <p class="text-base text-[#646b81] leading-relaxed">
+                A bright dual-screen lounge with a full double bed + sofa bed, 55-inch and 43-inch Smart TVs, wireless karaoke, and a quiet desk corner.
+              </p>
+
+              <ul class="pt-3 border-t border-[#e2e2de] space-y-1.5 text-base text-[#1f2b4d]">
+                <li>Check-in 4:00 PM &middot; Check-out 2:00 PM (22h)</li>
+                <li>Up to 4 guests &middot; Dual-TV living &amp; sleeping setup</li>
+              </ul>
+
+              <div class="pt-2 inline-flex items-center gap-2 text-sm font-semibold text-[#1f2b4d] group-hover:text-[#c26a08] transition">
+                <span>Explore Suite B details</span>
+                <span>&rarr;</span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SCREEN 3: DEALT MOMENT (WORD-HIGHLIGHT) + HOUSE DETAILS
+         ==================================================================== -->
+    <section class="py-16 sm:py-24 bg-white border-b border-[#e2e2de]">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-16">
+        <!-- Dealt Moment: word-highlight scroll statement -->
+        <div class="max-w-4xl">
+          <p class="text-xs font-medium uppercase tracking-[0.16em] text-[#646b81] mb-4">Stay Rhythm</p>
+          <p
+            id="word-highlight-statement"
+            class="word-highlight-text font-display text-3xl sm:text-4xl lg:text-5xl leading-[1.18]"
+          >
+            Check open dates in real time, pick your check-in window, and step straight into a prepared room at Metro Residences.
+          </p>
+        </div>
+
+        <!-- Asymmetric Detail Photo Pair + Practical Info (No Captions on Photos) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-5 aspect-[4/3] overflow-hidden bg-[#f4f4f2] border border-[#e2e2de]">
+            <img
+              src="assets/img/photo-m61777177-960.jpg"
+              srcset="assets/img/photo-m61777177-500.jpg 500w, assets/img/photo-m61777177-960.jpg 960w"
+              sizes="(max-width: 1023px) 100vw, 42vw"
+              width="960"
+              height="623"
+              alt="Stack of folded wool blankets, grey, lime and pale knit, on a dark wooden table in warm light"
+              loading="lazy"
+              decoding="async"
+              data-source="library-057"
+              data-subject="detail"
+              style="object-position: 45% 50%"
+              class="w-full h-full object-cover"
+            />
+          </div>
+
+          <div class="lg:col-span-3 aspect-[3/4] overflow-hidden bg-[#f4f4f2] border border-[#e2e2de]">
+            <img
+              src="assets/img/photo-d88-960.jpg"
+              srcset="assets/img/photo-d88-500.jpg 500w, assets/img/photo-d88-960.jpg 960w"
+              sizes="(max-width: 1023px) 100vw, 25vw"
+              width="960"
+              height="1315"
+              alt="Cream ceramic table lamp on a glossy side table, low sun throwing long shadows across a white wall"
+              loading="lazy"
+              decoding="async"
+              data-source="library-057"
+              data-subject="detail"
+              class="w-full h-full object-cover"
+            />
+          </div>
+
+          <div class="lg:col-span-4 space-y-6 pt-2">
+            <div>
+              <h3 class="font-display text-2xl text-[#1f2b4d] mb-2">How booking works</h3>
+              <p class="text-base text-[#646b81] leading-relaxed">
+                Availability above updates directly from the management desk. Once you choose your dates, send a message to confirm your stay window and receive your check-in pass.
+              </p>
+            </div>
+
+            <div class="border-t border-[#e2e2de] pt-4 space-y-2 text-base text-[#1f2b4d]">
+              <p><span class="text-[#646b81]">Location:</span> Central Avenue, Midtown District</p>
+              <p><span class="text-[#646b81]">Overnight:</span> 22-hour stays (₱1,800 weekday / ₱2,000 weekend)</p>
+              <p><span class="text-[#646b81]">Daytime:</span> 10-hour express stays (from ₱1,200)</p>
+            </div>
+
+            <div class="pt-1">
+              <button
+                type="button"
+                onclick="showDemoMessengerNotice()"
+                class="btn-step px-5 py-3 bg-[#1f2b4d] text-white text-sm font-medium hover:bg-[#2a3964] transition cursor-pointer"
+              >
+                Message to Book a Suite
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       FOOTER (EQUAL EDGES, SINGLE PHOTO CREDIT LINE)
+       ====================================================================== -->
+  <footer class="bg-[#1f2b4d] text-white py-12">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-6">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-2.5 h-2.5 bg-[#f7941d] inline-block"></span>
+          <span class="font-display text-xl text-white">HavenStay Suites</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-6 text-sm text-white/75">
+          <a href="/unit-1.html" class="hover:text-white transition">Suite A</a>
+          <a href="/unit-2.html" class="hover:text-white transition">Suite B</a>
+          <a href="/admin" class="hover:text-white transition">Admin Portal</a>
+        </div>
+      </div>
+
+      <div class="pt-6 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-white/60">
+        <p>Metro Residences, Central District &bull; Portfolio Demo Website</p>
+        <p>Photographs: Nik Lanús, Bekah Russom, Kelly Sikkema (CC0) &amp; LoMit (CC BY-SA 4.0) via Wikimedia Commons</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Messenger / Book Now Button (Docks above footer via app.js) -->
+  <a
+    id="floating-messenger-btn"
+    href="#demo-messenger"
+    onclick="event.preventDefault(); showDemoMessengerNotice();"
+    class="btn-step fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-50 inline-flex items-center gap-2.5 px-4 sm:px-5 py-3 bg-[#1f2b4d] text-white font-medium text-sm sm:text-base border border-white/15 shadow-lg hover:bg-[#2a3964] group cursor-pointer"
+    aria-label="Book Now on Facebook Messenger"
+  >
+    <span class="w-6 h-6 rounded-full bg-[#f7941d] text-[#1f2b4d] flex items-center justify-center shrink-0">
+      <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+        <path d="M12 2C6.477 2 2 6.145 2 11.258c0 2.91 1.455 5.518 3.735 7.184V22l3.415-1.874c.905.251 1.865.388 2.85.388 5.523 0 10-4.145 10-9.256C22 6.145 17.523 2 12 2zm1.066 12.443l-2.556-2.727-4.988 2.727 5.485-5.824 2.62 2.727 4.924-2.727-5.485 5.824z"/>
+      </svg>
+    </span>
+    <span class="tracking-tight">Book Now!</span>
+  </a>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/app.js"></script>
+  <script>
+    // Dealt moment: word-highlight scroll progression
+    (function initWordHighlight() {
+      const el = document.getElementById("word-highlight-statement");
+      if (!el) return;
+      const accentWords = new Set(["real", "time,", "prepared", "room"]);
+      const words = el.textContent.trim().split(/\s+/);
+      el.innerHTML = words
+        .map((w, i) => {
+          const isAcc = accentWords.has(w.toLowerCase()) ? " is-accent" : "";
+          return `<span data-word="${i}" class="${isAcc}">${w}</span>`;
+        })
+        .join(" ");
+
+      const spans = Array.from(el.querySelectorAll("span[data-word]"));
+      function update() {
+        const rect = el.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const progress = Math.min(1, Math.max(0, (vh * 0.82 - rect.top) / (vh * 0.52)));
+        const litCount = Math.round(progress * spans.length);
+        spans.forEach((s, idx) => {
+          if (idx < litCount) s.classList.add("is-lit");
+          else s.classList.remove("is-lit");
+        });
+      }
+      window.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update, { passive: true });
+      update();
+    })();
+  </script>
+</body>
+</html>
