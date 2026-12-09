@@ -10,8 +10,8 @@
  * ============================================================================
  */
 
-const DEFAULT_SUPABASE_URL = "";
-const DEFAULT_SUPABASE_ANON_KEY = "";
+const DEFAULT_SUPABASE_URL = "https://pgujupukskeyryascwbr.supabase.co";
+const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_zkqcvtKV7-2AhpqZWZxV8w_olCyAiDZ";
 
 const DEFAULT_DB = {
   units: [
